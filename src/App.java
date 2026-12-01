@@ -11,17 +11,16 @@ import javax.swing.event.*;
 public class App {
     public static ArrayList<ArrayList<Color>> art = new ArrayList<>();
     public static JPanel panel;
+    public static JSlider colorSlider = new JSlider();
+    public static JSlider brightnessSlider = new JSlider();
+    public static JSlider saturationSlider = new JSlider();
     public static Color pixelColor = new Color(255,255,0);
     public static penType type = penType.Pen;
-    public static boolean mousePressed = false;
     public static boolean mouseInBounds = false;
     public static int size = 16;
     public static int penSize = 1;
     public static void main(String[] args) throws Exception {
         JFrame frame = new JFrame();
-        JSlider colorSlider = new JSlider();
-        JSlider brightnessSlider = new JSlider();
-        JSlider saturationSlider = new JSlider();
         JLabel hueLabel = new JLabel("H");
         JLabel saturationLabel = new JLabel("S");
         JLabel brightnessLabel = new JLabel("V");
@@ -137,18 +136,18 @@ public class App {
         sizeError.setForeground(new Color(200,0,0));
         sizeError.setVisible(false);
 
-        penButton.setSize(50,20);
+        penButton.setSize(80,20);
         penButton.setLocation(520,280);
         penButton.setMargin(new Insets(0, 0, 0, 0));
 
         penSizeLabel.setSize(60,20);
-        penSizeLabel.setLocation(575,280);
+        penSizeLabel.setLocation(520,310);
 
         penSizeField.setSize(30,20);
-        penSizeField.setLocation(630,280);
+        penSizeField.setLocation(585,310);
         
         penSizeError.setSize(80,20);
-        penSizeError.setLocation(665,280);
+        penSizeError.setLocation(620,310);
         penSizeError.setForeground(new Color(200,0,0));
         penSizeError.setVisible(false);
         
@@ -309,14 +308,11 @@ public class App {
 
             @Override
             public void mousePressed(MouseEvent e) {
-                mousePressed = true;
                 mouseHeld(e);
             }
 
             @Override
-            public void mouseReleased(MouseEvent e) {
-                mousePressed = false;
-            }
+            public void mouseReleased(MouseEvent e) {}
             
         }); 
         panel.addMouseMotionListener(new MouseMotionListener() {
@@ -333,19 +329,28 @@ public class App {
             
         });
         penButton.addActionListener((ActionEvent e) -> {
-            if (type == penType.Eraser) {
-                type = penType.Pen;
-                penButton.setText("Eraser");
-            } else if (type == penType.Pen) {
-                type = penType.Eraser;
-                penButton.setText("Pen");
-            }
+            switch (type) {
+                case Eraser -> {
+                    type = penType.ColorPicker;
+                    penButton.setText("Pen");
+                }
+                case Pen -> {
+                    type = penType.Eraser;
+                    penButton.setText("Color Picker");
+                }
+                case ColorPicker -> {
+                    type = penType.Pen;
+                    penButton.setText("Eraser");
+                }
+                default -> {
+                }
+            } 
         });
         save.addActionListener((ActionEvent e) -> {
             save();
         });
         load.addActionListener((ActionEvent e) -> {
-            load(new File("hello"));
+            load(panel);
         });
     }
     public static boolean isPowerOfTwo(int num) {
@@ -358,20 +363,36 @@ public class App {
     public static void mouseHeld(MouseEvent e) {
         int x = e.getX()/(512/size);
         int y = e.getY()/(512/size);
-        if (type == penType.Pen) {
-            for (int i = 0; i < penSize; i++) {
-                for (int j = 0; j < penSize; j++) {
-                    if (x+i<art.size()&&y+j<art.get(x+i).size()) {
-                        art.get(x+i).set(y+j,pixelColor);
+        switch (type) {
+            case Pen -> {
+                for (int i = 0; i < penSize; i++) {
+                    for (int j = 0; j < penSize; j++) {
+                        if (x+i<art.size()&&y+j<art.get(x+i).size()) {
+                            art.get(x+i).set(y+j,pixelColor);
+                        }
                     }
                 }
             }
-        } else if (type == penType.Eraser) {
-            for (int i = 0; i < penSize; i++) {
-                for (int j = 0; j < penSize; j++) {
-                    if (x+i<art.size()&&y+j<art.get(x+i).size()) {
-                        art.get(x+i).set(y+j,null);
+            case Eraser -> {
+                for (int i = 0; i < penSize; i++) {
+                    for (int j = 0; j < penSize; j++) {
+                        if (x+i<art.size()&&y+j<art.get(x+i).size()) {
+                            art.get(x+i).set(y+j,null);
+                        }
                     }
+                }
+            }
+            case ColorPicker -> {
+                if (art.get(x).get(y) != null) {
+                    pixelColor = art.get(x).get(y);
+                    float[] hsv = Color.RGBtoHSB(pixelColor.getRed(), pixelColor.getBlue(), pixelColor.getGreen(), null);
+                    colorSlider.setValue((int)(hsv[0]/3.6));
+                    saturationSlider.setValue((int)((1-hsv[1])*100));
+                    brightnessSlider.setValue((int)(hsv[2]*100));
+                } else {
+                    pixelColor = new Color(255,255,255);
+                    saturationSlider.setValue(100);
+                    brightnessSlider.setValue(100);
                 }
             }
         }
@@ -445,8 +466,6 @@ public class App {
     public static void saveAsPNG(String str) {
         BufferedImage img = new BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
-        g.setColor(new Color(255,255,255));
-        g.fillRect(0, 0, 512, 512);
         for (int i = 0; i < art.size(); i++) {
             for (int j = 0; j < art.get(i).size(); j++) {
                 if (art.get(i).get(j) != null) {
@@ -458,8 +477,7 @@ public class App {
         File file = new File(str + ".png");
         try { 
             ImageIO.write(img,"PNG",file);
-        } catch (IOException e) {
-        }
+        } catch (IOException e) {}
     }
     public static void saveAsTXT(String str) {
         try {
@@ -487,37 +505,68 @@ public class App {
                     }
                 }
             }
-        } catch (IOException e) {
-        }
+        } catch (IOException e) {}
     }
-    public static void load(File file) {
-        int number = 16;
-        try (Scanner scanner = new Scanner(file)) {
-            number = scanner.nextInt();
-        } catch (FileNotFoundException e) {}
-        size = number;
-        if (art.size() < size) {
-            for (int i = 0; i < art.size(); i++) {
-                while (art.get(i).size() < size) {
-                    art.get(i).add(null);
+    public static void load(JPanel panel) {
+        JFrame loadFrame = new JFrame();
+        JLabel label = new JLabel("Name");
+        JLabel impliedURL = new JLabel(".txt");
+        JTextField nameField = new JTextField();
+        JButton load = new JButton("Load");
+
+        label.setSize(40,20);
+        label.setLocation(180,70);
+
+        nameField.setSize(160,20);
+        nameField.setLocation(120,110);
+
+        impliedURL.setSize(30,20);
+        impliedURL.setLocation(130,0);
+
+        load.setSize(60,20);
+        load.setLocation(170, 180);
+        load.setMargin(new Insets(0, 0, 0, 0));
+
+        loadFrame.setLayout(null);
+        loadFrame.add(label);
+        loadFrame.add(nameField);
+        nameField.add(impliedURL);
+        loadFrame.add(load);
+        loadFrame.setSize(400,300);
+        loadFrame.setVisible(true);
+
+        load.addActionListener((ActionEvent e) -> {
+            loadFrame.setVisible(false);
+            ArrayList<ArrayList<Color>> artList = new ArrayList<>();
+            try (Scanner scanner = new Scanner(new File(nameField.getText() + ".txt"))) {
+                int number = scanner.nextInt();
+                String str = scanner.next();
+                int index = 0;
+                for (int h = 0; h < number; h++) {    
+                    ArrayList<Color> list = new ArrayList<>();
+                    for (int i = 0; i < number; i++) {
+                        if (str.charAt(index) == 'n') {
+                            list.add(null);
+                            index++;
+                        } else {
+                            String hexRed = String.valueOf(str.charAt(index)) + String.valueOf(str.charAt(index + 1));
+                            index += 2;
+                            String hexGreen = String.valueOf(str.charAt(index)) + String.valueOf(str.charAt(index + 1));
+                            index += 2;
+                            String hexBlue = String.valueOf(str.charAt(index)) + String.valueOf(str.charAt(index + 1));
+                            index += 2;
+                            int red = Integer.decode("0x" + hexRed);
+                            int green = Integer.decode("0x" + hexGreen);
+                            int blue = Integer.decode("0x" + hexBlue);
+                            list.add(new Color(red,green,blue));
+                        }
+                    }
+                    artList.add(list);
                 }
-            }
-            while (art.size() < size) {
-                ArrayList<Color> list = new ArrayList<>();
-                for (int i = 0; i < size; i++) {
-                    list.add(null);
-                }
-                art.add(list);
-            }
-        } else if (art.size() > size) {
-            for (int i = 0; i < art.size(); i++) {
-                while (art.get(i).size()>size) {
-                    art.get(i).removeLast();
-                }
-            }
-            while (art.size() > size) {
-                art.removeLast();
-            }
-        }
+            } catch (FileNotFoundException ex) {}
+            art.clear();
+            art = artList;
+            panel.repaint();
+        });
     }
  }

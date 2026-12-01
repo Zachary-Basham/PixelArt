@@ -1,0 +1,13 @@
+Zachary Basham
+Pixel Art
+
+Draws frame and adds panels and sliders and buttons,
+adds listeners to Text fields to see if they are valid inputs
+adds listeners to save and load to open windows to do those things.
+When you save as PNG it draws to a buffered image.
+When you save as TXT it writes the colors or if they are null.
+adds listeners to sliders to update the color panel
+adds mouse listener to see if you are drawing if you are it checks your pen type.
+If it is a pen it draws
+if it is a eraser it removes drawwings,
+if it is a color picker it gets th color of the square.

@@ -1,4 +1,5 @@
 public enum penType {
     Eraser,
-    Pen
+    Pen,
+    ColorPicker
 }
