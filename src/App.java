@@ -27,7 +27,9 @@ public class App {
         JTextField sizeField = new JTextField("16");
         JLabel sizeError = new JLabel("Invalid input");
         JLabel sizeLabel = new JLabel("Size:");
-        JButton penButton = new JButton("Eraser");
+        JButton penButton = new JButton("Pen");
+        JButton eraserButton = new JButton("Eraser");
+        JButton colorPickerButton = new JButton("ColorPicker");
         JLabel penSizeLabel = new JLabel("Pen size: ");
         JTextField penSizeField = new JTextField("1");
         JLabel penSizeError = new JLabel("Invalid input");
@@ -138,16 +140,25 @@ public class App {
 
         penButton.setSize(80,20);
         penButton.setLocation(520,280);
+        penButton.setBackground(new Color(130,200,255));
         penButton.setMargin(new Insets(0, 0, 0, 0));
 
+        eraserButton.setSize(80,20);
+        eraserButton.setLocation(520,305);
+        eraserButton.setMargin(new Insets(0, 0, 0, 0));
+
+        colorPickerButton.setSize(80,20);
+        colorPickerButton.setLocation(520,330);
+        colorPickerButton.setMargin(new Insets(0, 0, 0, 0));
+
         penSizeLabel.setSize(60,20);
-        penSizeLabel.setLocation(520,310);
+        penSizeLabel.setLocation(520,360);
 
         penSizeField.setSize(30,20);
-        penSizeField.setLocation(585,310);
+        penSizeField.setLocation(585,360);
         
         penSizeError.setSize(80,20);
-        penSizeError.setLocation(620,310);
+        penSizeError.setLocation(620,360);
         penSizeError.setForeground(new Color(200,0,0));
         penSizeError.setVisible(false);
         
@@ -172,6 +183,8 @@ public class App {
         frame.add(sizeField);
         frame.add(sizeError);
         frame.add(penButton);
+        frame.add(eraserButton);
+        frame.add(colorPickerButton);
         frame.add(penSizeError);
         frame.add(penSizeLabel);
         frame.add(penSizeField);
@@ -329,22 +342,22 @@ public class App {
             
         });
         penButton.addActionListener((ActionEvent e) -> {
-            switch (type) {
-                case Eraser -> {
-                    type = penType.ColorPicker;
-                    penButton.setText("Pen");
-                }
-                case Pen -> {
-                    type = penType.Eraser;
-                    penButton.setText("Color Picker");
-                }
-                case ColorPicker -> {
-                    type = penType.Pen;
-                    penButton.setText("Eraser");
-                }
-                default -> {
-                }
-            } 
+            penButton.setBackground(new Color(130,200,255));
+            eraserButton.setBackground(new Color(255,255,255));
+            colorPickerButton.setBackground(new Color(255,255,255));
+            type = penType.Pen;
+        });
+        eraserButton.addActionListener((ActionEvent e) -> {
+            penButton.setBackground(new Color(255,255,255));
+            eraserButton.setBackground(new Color(130,200,255));
+            colorPickerButton.setBackground(new Color(255,255,255));
+            type = penType.Eraser;
+        });
+        colorPickerButton.addActionListener((ActionEvent e) -> {
+            penButton.setBackground(new Color(255,255,255));
+            eraserButton.setBackground(new Color(255,255,255));
+            colorPickerButton.setBackground(new Color(130,200,255));
+            type = penType.ColorPicker;
         });
         save.addActionListener((ActionEvent e) -> {
             save();
@@ -386,7 +399,10 @@ public class App {
                 if (art.get(x).get(y) != null) {
                     pixelColor = art.get(x).get(y);
                     float[] hsv = Color.RGBtoHSB(pixelColor.getRed(), pixelColor.getBlue(), pixelColor.getGreen(), null);
-                    colorSlider.setValue((int)(hsv[0]/3.6));
+                    colorSlider.setValue((int)((1-hsv[0])*100));
+                    if (hsv[0]==0) {
+                        colorSlider.setValue(0);
+                    }
                     saturationSlider.setValue((int)((1-hsv[1])*100));
                     brightnessSlider.setValue((int)(hsv[2]*100));
                 } else {
