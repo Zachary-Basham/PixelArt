@@ -300,7 +300,7 @@ public class App {
                 try {
                     penSize = Integer.parseInt(text);
                     penSizeError.setVisible(false);
-                } catch (NumberFormatException ex) {
+                } catch (NumberFormatException ex) { 
                     penSizeError.setVisible(true);
                 }
             }
@@ -512,11 +512,11 @@ public class App {
                             if (art.get(i).get(j).getGreen() < 16) {
                                 writer.write("0");
                             }
-                            writer.write(Integer.toHexString(art.get(i).get(j).getBlue()));
+                            writer.write(Integer.toHexString(art.get(i).get(j).getGreen()));
                             if (art.get(i).get(j).getBlue() < 16) {
                                 writer.write("0");
                             }
-                            writer.write(Integer.toHexString(art.get(i).get(j).getGreen()));
+                            writer.write(Integer.toHexString(art.get(i).get(j).getBlue()));
                         }
                     }
                 }
@@ -556,6 +556,7 @@ public class App {
             ArrayList<ArrayList<Color>> artList = new ArrayList<>();
             try (Scanner scanner = new Scanner(new File(nameField.getText() + ".txt"))) {
                 int number = scanner.nextInt();
+                size = number;
                 String str = scanner.next();
                 int index = 0;
                 for (int h = 0; h < number; h++) {    
